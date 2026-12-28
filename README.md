@@ -1,5 +1,7 @@
 # Spec-driven development with Claude Code and Snowflake
 
+[![The same lead wins with the wrong score. Count every event 20 points, Deduplicate 10 points. A duplicate reply pushes Avery over the HOT threshold.](story.png)](https://umairmoinuddin.github.io/snowflake-spec-driven-development/)
+
 [Compare the two scoring policies](https://umairmoinuddin.github.io/snowflake-spec-driven-development/) · [Project walkthroughs](https://github.com/umairmoinuddin/umairmoinuddin/blob/main/PROJECTS.md)
 
 **Spec-driven development · Deterministic graders · Regression testing**
