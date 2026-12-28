@@ -62,3 +62,42 @@ class Regression(unittest.TestCase):
         ]
         with self.assertRaisesRegex(RuntimeError, "visibility"):
             verify_roles(cur)
+
+
+class ViewPredicate(unittest.TestCase):
+    """Exercise the exact view SELECT with simulated primary roles, never real grants."""
+
+    def test_view_visibility(self):
+        import sqlite3
+
+        db = sqlite3.connect(":memory:")
+        try:
+            # SQLite lacks SECURE VIEW and account roles. Only substitute the DDL
+            # and context function. Keep the complete view body unchanged.
+            db.execute(view_sql().replace("CREATE SECURE VIEW", "CREATE VIEW", 1))
+            db.execute("PRAGMA query_only = ON")
+            expected = scenario("v1")[1]["expected"]
+            for role, tenant in [
+                ("RELAY_EAST", "east"),
+                ("RELAY_WEST", "west"),
+                ("RELAY_UNMAPPED", None),
+                ("UNKNOWN", None),
+                (None, None),
+            ]:
+                with self.subTest(role=role):
+                    db.create_function("CURRENT_ROLE", 0, lambda r=role: r)
+                    self.assertEqual(
+                        db.execute(
+                            "SELECT * FROM RELAY_QUEUE_V1 ORDER BY tenant,position_no"
+                        ).fetchall(),
+                        [tuple(row) for row in expected if row[0] == tenant],
+                    )
+        finally:
+            db.close()
+
+    def test_failed_view_query_is_not_a_denial(self):
+        cur = MagicMock()
+        cur.execute.return_value.fetchone.return_value = ("RELAY_EAST",)
+        cur.execute.return_value.fetchall.side_effect = RuntimeError("No SELECT grant")
+        with self.assertRaisesRegex(RuntimeError, "No SELECT grant"):
+            verify_roles(cur)

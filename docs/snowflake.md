@@ -28,3 +28,7 @@ The runner checks the two policies and both failure controls, disables secondary
 Use a protected GitHub environment named relay-sandbox, restricted to main with a reviewer. Follow [Snowflake's OIDC setup](https://docs.snowflake.com/en/developer-guide/cicd/github-action) for a dedicated sandbox service user with the three test roles above. Restrict trust to the exact environment subject for your repository, typically `repo:OWNER/REPO:environment:relay-sandbox`, and audience `snowflakecomputing.com`. Verify the issued subject for your GitHub organization. Never trust forks or arbitrary branches.
 
 Set environment secrets RELAY_ACCOUNT, RELAY_WAREHOUSE, RELAY_DATABASE and RELAY_SCHEMA. Run **Actions → Snowflake sandbox → Run workflow** on reviewed main. This obtains a short-lived token and runs the same assertions. No passwords, private keys or user tokens belong in the repo. The job is intentionally manual and requires configuration. Default CI uses SQLite only. No AI services are required.
+
+## What the offline role test establishes
+
+[ViewPredicate](../test_regressions.py) runs the exact view SELECT in SQLite with a simulated CURRENT_ROLE function. East sees four rows, west sees one, and unmapped, unknown and null roles see none. A separate test rejects a failed SELECT. This proves the example filter behaves as intended on the fixture. Only the live connection check can establish Snowflake grant behavior.
