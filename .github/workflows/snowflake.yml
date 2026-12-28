@@ -15,7 +15,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest
-      - run: python3 -m pip install --only-binary=:all: snowflake-connector-python==5.4.0
+      - run: python3 -m pip install --only-binary=':all:' snowflake-connector-python==5.4.0
       - name: Compare policies and check three primary roles
         env:
           RELAY_ACCOUNT: ${{ secrets.RELAY_ACCOUNT }}

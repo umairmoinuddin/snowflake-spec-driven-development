@@ -2,6 +2,8 @@
 
 **Who should the sales team call first if the CRM sends the same reply twice?**
 
+![A replay inflates Avery from 10 to 20 points above Blair at 15](preview.png)
+
 I attended Harshit Tyagi’s O’Reilly class on spec-driven development with Claude Code. The [Relay CRM exercise](https://github.com/dswh/relay-crm-stdd) made me rethink how I start a data project. Before asking an assistant for a scoring query, I want a sales lead to tell me which name belongs at the top and what evidence would change that decision.
 
 Here’s my Snowflake adaptation. One duplicated delivery changes who gets the first call. A query can run successfully and still give the wrong answer. So I put the expected call list beside the SQL and let the warehouse show the difference.
