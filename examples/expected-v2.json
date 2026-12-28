@@ -1,0 +1,7 @@
+[
+  ["east", 1, "Avery", 10, "OPEN", 1, 0],
+  ["east", 2, "Emery", 10, "OPEN", 1, 0],
+  ["east", 3, "Blair", 8, "OPEN", 0, 1],
+  ["east", 4, "Casey", 0, "OPEN", 0, 0],
+  ["west", 1, "Avery", 8, "OPEN", 0, 1]
+]

@@ -8,3 +8,5 @@ This is a synthetic teaching example. The user owns the business rules.
 4. Regenerate both SQL files using the README commands. Run python3 -B -m unittest -v and python3 -B lab.py. Review the diff and summarize outstanding risks.
 
 Use local tools only. Never retrieve credentials, run a live query, publish, change grants or contact leads. A person runs the reviewed worksheet in a sandbox. Real customer inputs are out of scope.
+
+For additional scoring policies, preserve the v1 regression scenario. Review both versions and their independent expected answers. Run python3 integration.py --generate with the worksheet commands. Never run the optional live job from an agent session.

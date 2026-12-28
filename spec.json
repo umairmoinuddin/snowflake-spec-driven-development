@@ -2,14 +2,17 @@
   "version": "1.0",
   "as_of": "2026-06-08",
   "window_days": 7,
-  "points": {"reply": 10, "demo": 15},
+  "points": {
+    "reply": 10,
+    "demo": 15
+  },
   "hot_at": 15,
   "acceptance": {
-    "AC1": "One genuine reply earns ten points. Replayed deliveries add nothing.",
-    "AC2": "Ignore events outside the seven UTC dates ending June 8, including future activity.",
+    "AC1": "A reply earns 10 points and a demo earns 15 points. Replayed deliveries add nothing.",
+    "AC2": "Count only the 7 UTC dates ending 2026-06-08, inclusive.",
     "AC3": "Do not rank opted-out leads. Keep eligible leads with no recent activity.",
-    "AC4": "Isolate tenant data and rank by score descending, then lead ID ascending.",
+    "AC4": "Rank within each tenant by score descending, then lead ID ascending.",
     "AC5": "Conflicting payloads for one event ID within a tenant stop the run.",
-    "AC6": "Show the hot badge at fifteen points and explain each score."
+    "AC6": "Show HOT at 15 points or above and explain each score."
   }
 }

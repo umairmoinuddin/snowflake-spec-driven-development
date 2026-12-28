@@ -47,10 +47,23 @@ The first command intentionally exits 1. It reports two missing and two unexpect
 
 The [test suite](test_lab.py) exercises the six acceptance criteria, including 50 shuffled replay iterations, duplicate lead keys, a conflicting event, an opted-out lead, time boundaries, overlapping tenant IDs and threshold changes. Local tests use SQLite. I separately ran the corrected worksheet in Snowflake and observed the same five rows. This small check does not establish identical behavior for arbitrary SQL or production scale.
 
-Try changing the demo weight from 15 to 8 in a branch. Predict the new first call before running the query. The old expectations should fail. Update them only after the business owner approves the new rule. Regenerate both examples and test again.
+## Change the rule without losing the original test
+
+The [second policy](examples/spec-v2.json) lowers the demo weight from 15 to 8. The [separate expected queue](examples/expected-v2.json) keeps the original input events. Avery and Emery tie at 10, so Avery goes first by lead ID. The faulty query still puts Avery first, but awards 20 and marks the lead HOT. **Checking only the winner would miss this bug.**
+
+    python3 lab.py --policy v2
+    python3 lab.py --policy v2 --naive
+    python3 lab.py --policy v2 --sql
+
+The second command intentionally fails. Each policy must agree with the exact review text rendered by [policies.py](policies.py). Validate both the text and the independently written expected rows in review. This checks consistency, not arbitrary natural-language meaning. Duplicate lead IDs or ranks within a tenant fail before SQL generation. Both worksheets also check duplicate keys and row counts before reporting PASS.
+
+[Run all four cases in Snowsight](examples/integration.sql) or [validate a secure view with three real Snowflake roles](docs/snowflake.md). The live GitHub workflow is opt-in and requires a configured sandbox. Push and pull request tests never connect to Snowflake.
+
+Regenerate the SQL after an approved change. Review the secure view separately before installing it in a sandbox.
 
     python3 lab.py --sql > examples/snowsight.sql
     python3 lab.py --naive --sql > examples/before.sql
+    python3 integration.py --generate
     python3 -m unittest -v
 
 The generator accepts small, controlled examples of up to 200 rows per input. Keep customer data out of fixtures and prompts. It assumes stable ASCII identifiers, UTC dates and trusted, reviewed SQL templates. Live ingestion, backfill, model training, decay, automatic outreach and production deployment are outside this project.

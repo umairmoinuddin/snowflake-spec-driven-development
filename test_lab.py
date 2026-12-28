@@ -1,5 +1,6 @@
 import random
 import unittest
+from policies import criteria
 from lab import load, compile_sql, run, ROOT
 
 
@@ -31,6 +32,7 @@ class Contract(unittest.TestCase):
         self.assertEqual(self.rows()[2][3:5], ("Emery", 10))
         self.assertEqual(self.rows()[3][3:5], ("Casey", 0))
         self.s["as_of"] = "2026-06-09"
+        self.s["acceptance"] = criteria(self.s)
         self.assertIn(("UNEXPECTED", "east", 2, "Casey", 15, "HOT", 0, 1), self.rows())
 
     def test_AC3_eligibility(self):
@@ -52,6 +54,7 @@ class Contract(unittest.TestCase):
 
     def test_AC6_policy_drift(self):
         self.s["hot_at"] = 16
+        self.s["acceptance"] = criteria(self.s)
         self.assertEqual(len(self.rows()), 4)
         self.assertEqual({r[0] for r in self.rows()}, {"MISSING", "UNEXPECTED"})
 

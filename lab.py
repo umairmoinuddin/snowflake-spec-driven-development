@@ -7,6 +7,8 @@ import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
 
+from policies import validate
+
 ROOT = Path(__file__).resolve().parent
 COLUMNS = {
     "leads": "tenant,lead_id,contact_ok",
@@ -17,6 +19,16 @@ COLUMNS = {
 
 def load(path):
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def scenario(name):
+    case = load("examples/relay.json")
+    if name == "v1":
+        return load("spec.json"), case
+    if name == "v2":
+        case["expected"] = load("examples/expected-v2.json")
+        return load("examples/spec-v2.json"), case
+    raise ValueError("Unknown scenario")
 
 
 def integer(n, minimum=0):
@@ -64,12 +76,21 @@ def source(name, rows):
 
 
 def compile_sql(spec, case, naive=False):
+    validate(spec)
     inputs = [source(k, case[k]) for k in COLUMNS]
     keys = set()
     for org, lead, consent in case["leads"]:
         if (org, lead) in keys or consent not in (0, 1):
             raise ValueError("Duplicate lead or invalid contact status")
         keys.add((org, lead))
+    positions, ranked = set(), set()
+    for org, rank, lead, *_ in case["expected"]:
+        if (org, rank) in positions or (org, lead) in ranked:
+            raise ValueError("Duplicate expected rank or lead within tenant")
+        if rank < 1 or (org, lead) not in keys:
+            raise ValueError("Invalid expected rank or lead")
+        positions.add((org, rank))
+        ranked.add((org, lead))
     for org, _, lead, kind, when in case["events"]:
         if (org, lead) not in keys or kind not in ("reply", "demo"):
             raise ValueError("Unrecognized lead or event type")
@@ -118,9 +139,10 @@ def main():
     p.add_argument(
         "--sql", action="store_true", help="Print the standalone Snowsight worksheet"
     )
+    p.add_argument("--policy", choices=["v1", "v2"], default="v1")
     args = p.parse_args()
-    case = load("examples/relay.json")
-    query = compile_sql(load("spec.json"), case, args.naive)
+    spec, case = scenario(args.policy)
+    query = compile_sql(spec, case, args.naive)
     if args.sql:
         print(query, end="")
         return 0
