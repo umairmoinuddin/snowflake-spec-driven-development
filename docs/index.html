@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRM SCORING · Umair Moinuddin</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.5 system-ui;background:#f6f5ef;color:#122e32;margin:auto;padding:22px 5vw 45px;max-width:1120px}header,footer,.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header,footer{border-bottom:1px solid #b4c6c3;padding:16px 0}footer{margin-top:25px;border-top:1px solid #b4c6c3;border-bottom:0;font-size:15px}a{color:#00695c}h1{font:500 clamp(36px,5vw,64px)/1.05 Georgia;letter-spacing:-.035em;margin:34px 0 14px}p{max-width:745px}small{font:600 13px/1.4 monospace;letter-spacing:.06em}article,.panel{background:white;border:1px solid #d4dfd9;padding:22px;border-radius:14px}.panel{background:#103f40;color:white;margin:20px 0}.panel strong{font-size:26px;color:#bcf2db}button,select,input{font:inherit;max-width:100%;border:1px solid #8aaba4;padding:9px 12px;border-radius:7px;background:#fff;color:#174544}button,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#17625b;color:white}section{display:grid;gap:14px;grid-template-columns:1fr 1fr}h2{font-size:23px;margin:6px 0 14px}.score{font:44px Georgia;line-height:1.25}.row{display:grid;grid-template-columns:1fr 46px 70px;gap:8px;padding:10px 0;border-bottom:1px solid #d5e3db}.row b:last-child{font-size:14px}.row:first-of-type{font-weight:bold}label{display:block;margin:10px 0}input[type=text]{width:100%}input[type=checkbox]{accent-color:#007464;width:18px;height:18px}summary{cursor:pointer;padding:12px 0;font-weight:600}details{border-top:1px solid #c8d9d1}details p{margin:5px 0}summary span{float:right;color:#006558;font:15px monospace;margin:5px}summary span.bad{color:#a33b1a}progress{width:100%;accent-color:#007564} @media(max-width:660px){section{grid-template-columns:1fr}body{font-size:16px}article{padding:15px}summary span{float:none;display:block;margin:0}}
+</style><header><small>UMAIR MOINUDDIN &nbsp; / &nbsp; CRM SCORING</small><a href="https://github.com/umairmoinuddin/snowflake-spec-driven-development">View source ↗</a></header><main><h1>Who gets the first call?</h1><p>Avery replied once. The CRM delivered the same reply twice. Compare two ways to score the East team’s leads, then change the value of a booked demo.</p>
+<div class="bar"><label>Demo value <select id="points"><option value="15">15 points · v1</option><option value="8">8 points · v2</option></select></label><label><input type="checkbox" id="duplicate" checked> Replay Avery’s reply</label></div>
+<section><article><small>01 / COUNT EVERY DELIVERY</small><div class="score" id="a"></div><div id="listA"></div></article><article><small>02 / COUNT UNIQUE EVENTS</small><div class="score" id="b"></div><div id="listB"></div></article></section>
+<div class="panel" aria-live="polite"><strong id="decision"></strong><p id="reason"></p></div>
+<details><summary>What does the scoring contract require?</summary><p>Use June 2–8, 2026 inclusive. Exclude opted-out leads and keep eligible leads with zero activity. Each reply earns 10 points. Scores of 15 or more are HOT. Break ties by lead ID. The production-style SQL tests also check tenant boundaries and conflicting payloads.</p></details></main>
+<footer><span>Browser simulation · No external actions</span><a href="https://github.com/umairmoinuddin/umairmoinuddin/blob/main/PROJECTS.md">More project walkthroughs ↗</a></footer>
+<script>const el=id=>document.getElementById(id);
+
+const fixture= {
+  "leads": [
+    ["east", "Avery", 1], ["east", "Blair", 1],
+    ["east", "Casey", 1], ["east", "Drew", 0],
+    ["east", "Emery", 1], ["west", "Avery", 1]
+  ],
+  "events": [
+    ["east","e1","Avery","reply","2026-06-08"],
+    ["east","e1","Avery","reply","2026-06-08"],
+    ["east","e2","Blair","demo","2026-06-07"],
+    ["east","e3","Casey","reply","2026-06-01"],
+    ["east","e4","Drew","demo","2026-06-08"],
+    ["east","e5","Emery","reply","2026-06-02"],
+    ["east","e6","Casey","demo","2026-06-09"],
+    ["west","e1","Avery","demo","2026-06-08"]
+  ],
+  "expected": [
+    ["east",1,"Blair",15,"HOT",0,1],
+    ["east",2,"Avery",10,"OPEN",1,0],
+    ["east",3,"Emery",10,"OPEN",1,0],
+    ["east",4,"Casey",0,"OPEN",0,0],
+    ["west",1,"Avery",15,"HOT",0,1]
+  ]
+}
+;
+function rank(unique,demo,replay){
+ const scores=Object.fromEntries(fixture.leads.filter(([tenant,,ok])=>tenant==='east'&&ok).map(([,name])=>[name,0]));
+ const seen=new Set();
+ for(const [tenant,id,name,type,date] of fixture.events){
+ if(tenant!=='east'||!(name in scores)||date<'2026-06-02'||date>'2026-06-08')continue;
+ if(seen.has(id)&&(unique||!replay))continue;
+ seen.add(id);scores[name]+=type==='demo'?demo:10;
+ }
+ return Object.entries(scores).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+}
+function draw(){
+ const weight=Number(el('points').value), duplicate=el('duplicate').checked;
+ const rows=[rank(false,weight,duplicate),rank(true,weight,duplicate)];
+ rows.forEach((list,i)=>{
+ el(i?'b':'a').textContent=list[0][0];
+ el(i?'listB':'listA').innerHTML=list.map(([name,value])=>'<div class="row"><span>'+name+'</span><b>'+value+'</b><b>'+(value>=15?'HOT':'OPEN')+'</b></div>').join('');
+ });
+ const same=rows[0][0][0]===rows[1][0][0];
+ el('decision').textContent=!duplicate?'The rankings agree':same?'Same lead, wrong score':'A duplicate changes the first call';
+ el('reason').textContent=!duplicate?'Now replay the reply. A robust ranking should stay unchanged.':same?'Avery leads both lists. Counting the replay invents 10 points and changes OPEN to HOT. Check the score and status as well as the name.':'Blair earned 15 points. The repeated reply inflates Avery’s score from 10 to 20. Try the 8-point policy to see what a top-name test misses.';
+}
+el('points').onchange=draw;el('duplicate').onchange=draw;draw();
+</script></html>

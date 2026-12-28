@@ -1,5 +1,11 @@
 # Spec-driven development with Claude Code and Snowflake
 
+[Compare the two scoring policies](https://umairmoinuddin.github.io/snowflake-spec-driven-development/) · [Project walkthroughs](https://github.com/umairmoinuddin/umairmoinuddin/blob/main/PROJECTS.md)
+
+**Spec-driven development · Deterministic graders · Regression testing**
+
+Replay a duplicated CRM event and change the demo weight. The browser shows when the top lead stays the same even though its score is wrong. Run the SQL tests separately.
+
 **Who should the sales team call first if the CRM sends the same reply twice?**
 
 ![A replay inflates Avery from 10 to 20 points above Blair at 15](preview.png)
