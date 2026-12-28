@@ -16,6 +16,14 @@ I attended Harshit Tyagi’s O’Reilly class on spec-driven development with Cl
 
 I built a small Snowflake example to see how a rule holds up when the business changes its mind. The names, events and scoring rules are fictional. I used AI assistance to implement the SQL and tests.
 
+## My engineering decisions
+
+- **Design** — I designed a CRM scoring contract that specifies how repeated events affect a lead’s score and qualification.
+- **Implementation** — I implemented [regression tests](test_regressions.py) that check the scoring rules behind the ranking.
+- **AI assistance** — I used AI to help implement the [SQL](sql/) and tests from the written specification.
+- **What failed** — With demo bookings worth eight points, a duplicate reply doubled Avery’s score from 10 to 20 and crossed the HOT threshold. Checking only the winner hid the error.
+- **Before production** — I’d require stable event IDs and compare old and new qualification decisions on a replay before changing the sales queue.
+
 ## The day the right name hid the wrong answer
 
 Avery replied once. The CRM delivered that reply twice. Blair booked a demo. In my first scoring rule, one reply earns 10 points and one demo earns 15. A rep who trusts the first version of the query calls Avery. A rep who checks the underlying events calls Blair.
