@@ -6,14 +6,24 @@
 
 I attended Harshit Tyagi’s O’Reilly class on spec-driven development with Claude Code. The [Relay CRM exercise](https://github.com/dswh/relay-crm-stdd) made me rethink how I start a data project. Before asking an assistant for a scoring query, I want a sales lead to tell me which name belongs at the top and what evidence would change that decision.
 
-Here’s my Snowflake adaptation. One duplicated delivery changes who gets the first call. A query can run successfully and still give the wrong answer. So I put the expected call list beside the SQL and let the warehouse show the difference.
+I built a small Snowflake example to see how a rule holds up when the business changes its mind. The names, events and scoring rules are fictional. I used AI assistance to implement the SQL and tests.
 
-| East team | Counting every delivery | Counting each event once |
-|---|---:|---:|
-| Avery, one reply delivered twice | **20 · first** | 10 · second |
-| Blair, one demo | 15 · second | **15 · first** |
+## The day the right name hid the wrong answer
 
-The numbers and names are fictional. I chose the scoring rules for this demonstration. The class inspired the workflow. The SQL, fixtures and tests are a separate, AI-assisted implementation.
+Avery replied once. The CRM delivered that reply twice. Blair booked a demo. In my first scoring rule, one reply earns 10 points and one demo earns 15. A rep who trusts the first version of the query calls Avery. A rep who checks the underlying events calls Blair.
+
+I gave the query a simple test. If I replay a message, the call list must stay the same. Counting each event once per tenant fixed the ranking. Then I changed just one business assumption. **What if a demo is worth eight points?**
+
+| Demo value | Counting every delivery | Counting each event once | Would checking the first name catch the error? |
+|---|---|---|---|
+| 15 points | Avery · 20 · HOT | Blair · 15 · HOT | Yes |
+| 8 points | Avery · 20 · HOT | Avery · 10 · OPEN | No |
+
+The second result is the one I would show in a design review. Avery wins the tie with Emery by lead ID. Both queries now tell the rep to call Avery, yet one invents a second reply and incorrectly marks the lead HOT. A dashboard that tracks only the top name would look fine.
+
+That changed how I write an acceptance test. I now ask **what must be true about the evidence behind the answer?** Here I check the tenant, rank, score, badge and event counts for every eligible lead. I keep the original policy as a regression case so the next change cannot rewrite the previous decision.
+
+[Apply this process to another project](docs/apply-the-change.md) · [Run both policies in Snowflake](examples/integration.sql) · [Inspect the deliberate failures](evaluation.py)
 
 ## Run the demonstration
 
@@ -76,3 +86,5 @@ The generator accepts small, controlled examples of up to 200 rows per input. Ke
 - [Claude Code project instructions](https://code.claude.com/docs/en/memory), [Snowflake ROW_NUMBER](https://docs.snowflake.com/en/sql-reference/functions/row_number) and [set operators](https://docs.snowflake.com/en/sql-reference/operators-query).
 
 An independent example by [Umair Moinuddin](https://github.com/umairmoinuddin). This project is unaffiliated with the training provider and is not an official Snowflake product.
+
+[Compare the five project evaluations and remaining gaps](https://github.com/umairmoinuddin/applied-ai-evaluation-platform).
