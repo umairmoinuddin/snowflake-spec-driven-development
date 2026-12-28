@@ -1,0 +1,24 @@
+{
+  "leads": [
+    ["east", "Avery", 1], ["east", "Blair", 1],
+    ["east", "Casey", 1], ["east", "Drew", 0],
+    ["east", "Emery", 1], ["west", "Avery", 1]
+  ],
+  "events": [
+    ["east","e1","Avery","reply","2026-06-08"],
+    ["east","e1","Avery","reply","2026-06-08"],
+    ["east","e2","Blair","demo","2026-06-07"],
+    ["east","e3","Casey","reply","2026-06-01"],
+    ["east","e4","Drew","demo","2026-06-08"],
+    ["east","e5","Emery","reply","2026-06-02"],
+    ["east","e6","Casey","demo","2026-06-09"],
+    ["west","e1","Avery","demo","2026-06-08"]
+  ],
+  "expected": [
+    ["east",1,"Blair",15,"HOT",0,1],
+    ["east",2,"Avery",10,"OPEN",1,0],
+    ["east",3,"Emery",10,"OPEN",1,0],
+    ["east",4,"Casey",0,"OPEN",0,0],
+    ["west",1,"Avery",15,"HOT",0,1]
+  ]
+}

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env*
+.venv/
+*.pem
+*.p8
+.DS_Store
+.claude/settings.local.json

@@ -1,0 +1,20 @@
+name: Verify scoring contract
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+      - name: Check the demonstration fails for the intended reason
+        run: |
+          code=0
+          python3 -B lab.py --naive > /tmp/before.txt || code=$?
+          test "$code" -eq 1
+          grep -F 'UNEXPECTED | east | 1 | Avery | 20' /tmp/before.txt
+      - run: python3 -B lab.py

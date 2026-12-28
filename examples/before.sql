@@ -1,0 +1,84 @@
+WITH leads (tenant, lead_id, contact_ok) AS (
+    SELECT 'east', 'Avery', 1
+    UNION ALL SELECT 'east', 'Blair', 1
+    UNION ALL SELECT 'east', 'Casey', 1
+    UNION ALL SELECT 'east', 'Drew', 0
+    UNION ALL SELECT 'east', 'Emery', 1
+    UNION ALL SELECT 'west', 'Avery', 1
+),
+deliveries (tenant, event_id, lead_id, kind, event_day) AS (
+    SELECT 'east', 'e1', 'Avery', 'reply', '2026-06-08'
+    UNION ALL SELECT 'east', 'e1', 'Avery', 'reply', '2026-06-08'
+    UNION ALL SELECT 'east', 'e2', 'Blair', 'demo', '2026-06-07'
+    UNION ALL SELECT 'east', 'e3', 'Casey', 'reply', '2026-06-01'
+    UNION ALL SELECT 'east', 'e4', 'Drew', 'demo', '2026-06-08'
+    UNION ALL SELECT 'east', 'e5', 'Emery', 'reply', '2026-06-02'
+    UNION ALL SELECT 'east', 'e6', 'Casey', 'demo', '2026-06-09'
+    UNION ALL SELECT 'west', 'e1', 'Avery', 'demo', '2026-06-08'
+),
+expected (tenant, position_no, lead_id, score, badge, replies, demos) AS (
+    SELECT 'east', 1, 'Blair', 15, 'HOT', 0, 1
+    UNION ALL SELECT 'east', 2, 'Avery', 10, 'OPEN', 1, 0
+    UNION ALL SELECT 'east', 3, 'Emery', 10, 'OPEN', 1, 0
+    UNION ALL SELECT 'east', 4, 'Casey', 0, 'OPEN', 0, 0
+    UNION ALL SELECT 'west', 1, 'Avery', 15, 'HOT', 0, 1
+),
+unique_events AS (
+    SELECT DISTINCT tenant, event_id, lead_id, kind, event_day
+    FROM deliveries
+),
+conflicts AS (
+    SELECT tenant, event_id
+    FROM unique_events
+    GROUP BY tenant, event_id
+    HAVING COUNT(*) > 1
+),
+counts AS (
+    SELECT l.tenant, l.lead_id,
+           SUM(CASE WHEN e.kind = 'reply' THEN 1 ELSE 0 END) AS replies,
+           SUM(CASE WHEN e.kind = 'demo' THEN 1 ELSE 0 END) AS demos
+    FROM leads l
+    LEFT JOIN deliveries e
+      ON e.tenant = l.tenant AND e.lead_id = l.lead_id
+     AND e.event_day BETWEEN '2026-06-02' AND '2026-06-08'
+    WHERE l.contact_ok = 1
+    GROUP BY l.tenant, l.lead_id
+),
+scores AS (
+    SELECT tenant, lead_id, replies, demos,
+           replies * 10 + demos * 15 AS score
+    FROM counts
+),
+actual AS (
+    SELECT tenant,
+           ROW_NUMBER() OVER (PARTITION BY tenant ORDER BY score DESC, lead_id ASC) AS position_no,
+           lead_id, score,
+           CASE WHEN score >= 15 THEN 'HOT' ELSE 'OPEN' END AS badge,
+           replies, demos
+    FROM scores
+    WHERE NOT EXISTS (SELECT 1 FROM conflicts)
+),
+missing_rows AS (
+    SELECT * FROM expected
+    EXCEPT
+    SELECT * FROM actual
+),
+extra_rows AS (
+    SELECT * FROM actual
+    EXCEPT
+    SELECT * FROM expected
+),
+comparison AS (
+    SELECT 'MISSING' AS result, m.* FROM missing_rows m
+    UNION ALL
+    SELECT 'UNEXPECTED', x.* FROM extra_rows x
+    UNION ALL
+    SELECT 'PASS', a.* FROM actual a
+    WHERE NOT EXISTS (SELECT 1 FROM missing_rows)
+      AND NOT EXISTS (SELECT 1 FROM extra_rows)
+      AND NOT EXISTS (SELECT 1 FROM conflicts)
+)
+SELECT * FROM comparison WHERE NOT EXISTS (SELECT 1 FROM conflicts)
+UNION ALL
+SELECT 'CONFLICT', tenant, 0, event_id, 0, 'STOP', 0, 0 FROM conflicts
+ORDER BY 2, 3, 1;
